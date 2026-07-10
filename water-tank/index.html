@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Water Tank Visualizer - Trapping Rain Water Solution</title>
+  <meta name="description" content="An interactive visualization tool and educational walkthrough for the Trapping Rain Water (Water Tank) algorithmic problem using HTML, CSS, and Vanilla JavaScript.">
+  
+  <!-- Google Fonts - Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Background Decorative Blurs -->
+  <div class="bg-blur blur-1"></div>
+  <div class="bg-blur blur-2"></div>
+
+  <div class="app-container">
+    <header class="app-header">
+      <div class="logo-area">
+        <a href="/" class="back-link" title="Back to Dashboard">
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        </a>
+        <svg class="water-drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22a7 7 0 0 0 7-7c0-4.3-7-11-7-11S5 10.7 5 15a7 7 0 0 0 7 7z"/>
+        </svg>
+        <h1>Water Tank Visualizer</h1>
+      </div>
+      <p class="subtitle">An interactive explanation and tool for the Trapping Rain Water problem.</p>
+    </header>
+
+    <main class="app-grid">
+      <!-- Left Column: Visualizer, Input, Stats -->
+      <section class="visualizer-section">
+        <!-- Input & Control Panel -->
+        <div class="card control-card">
+          <div class="card-header">
+            <h2>1. Input Configuration</h2>
+            <span class="badge">Dynamic Input</span>
+          </div>
+          
+          <div class="control-group">
+            <label for="array-input">Block Heights (comma-separated or [brackets]):</label>
+            <div class="input-with-button">
+              <input type="text" id="array-input" placeholder="e.g. 0,4,0,0,0,6,0,6,4,0" value="0,4,0,0,0,6,0,6,4,0">
+              <button id="apply-btn" class="btn btn-primary">Apply</button>
+            </div>
+          </div>
+
+          <div class="presets-container">
+            <span class="preset-label">Presets:</span>
+            <div class="preset-buttons">
+              <button class="btn btn-outline" data-preset="0,4,0,0,0,6,0,6,4,0">Example Case</button>
+              <button class="btn btn-outline" data-preset="0,1,0,2,1,0,1,3,2,1,2,1">Classic LeetCode</button>
+              <button class="btn btn-outline" data-preset="4,2,0,3,2,5">U-Shape</button>
+              <button class="btn btn-outline" data-preset="5,4,3,2,1,2,3,4,5">Valley Shape</button>
+              <button class="btn btn-outline" id="random-btn">🎲 Randomize</button>
+            </div>
+          </div>
+
+          <div class="instruction-note">
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <span>You can also <strong>click or drag</strong> on the grid columns below to draw your own heights in real-time!</span>
+          </div>
+        </div>
+
+        <!-- SVG Visualizer Panel -->
+        <div class="card visualizer-card">
+          <div class="card-header">
+            <h2>2. Interactive Grid</h2>
+            <div class="header-actions">
+              <div class="stepper-controls">
+                <button id="step-prev-btn" class="btn-icon" title="Previous Step" disabled>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>
+                </button>
+                <button id="play-btn" class="btn-icon btn-accent" title="Play Step-by-Step">
+                  <svg id="play-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                </button>
+                <button id="step-next-btn" class="btn-icon" title="Next Step">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+                </button>
+                <button id="reset-stepper-btn" class="btn-icon" title="Reset Stepper">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Main SVG Canvas -->
+          <div class="svg-wrapper">
+            <svg id="visualizer-svg" width="100%" height="320" viewBox="0 0 800 320" preserveAspectRatio="none">
+              <!-- Grid lines, bars, water, and pointer highlights will be drawn dynamically -->
+            </svg>
+            <div id="tooltip" class="tooltip hidden">Tooltip</div>
+          </div>
+
+          <!-- Stepper Legend / Control Bar -->
+          <div class="stepper-status-panel hidden" id="stepper-status-panel">
+            <div class="stepper-info">
+              <span class="stepper-step-title">Dynamic Programming Simulation</span>
+              <div class="stepper-progress-bar"><div class="stepper-progress-fill" id="stepper-progress-fill" style="width: 0%"></div></div>
+              <span class="stepper-step-desc" id="stepper-step-desc">Click Play to watch the algorithm run.</span>
+            </div>
+            <div class="stepper-speed">
+              <label for="speed-slider">Speed:</label>
+              <input type="range" id="speed-slider" min="200" max="1500" value="700" step="100">
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Statistics -->
+        <div class="stats-grid">
+          <div class="card stat-card">
+            <div class="stat-icon water-icon">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22a7 7 0 0 0 7-7c0-4.3-7-11-7-11S5 10.7 5 15a7 7 0 0 0 7 7z"/></svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Total Water Trapped</span>
+              <span class="stat-value" id="stat-water">0 Units</span>
+            </div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-icon blocks-icon">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line></svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Total Blocks (Width)</span>
+              <span class="stat-value" id="stat-blocks">0</span>
+            </div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-icon height-icon">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline><polyline points="5 12 12 5 19 12"></polyline></svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Maximum Block Height</span>
+              <span class="stat-value" id="stat-height">0</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Explanations, Code, Tabbed Views -->
+      <section class="details-section">
+        <!-- Algorithmic Step Explainer -->
+        <div class="card explainer-card">
+          <div class="card-header">
+            <h2>3. Walkthrough Explanation</h2>
+            <span class="badge badge-accent">Active Math</span>
+          </div>
+          <div class="card-body">
+            <div class="formula-container">
+              <span class="formula-title">Mathematical Formula:</span>
+              <div class="formula-box">
+                <code>Water[i] = max(0, min(LeftMax[i], RightMax[i]) - Height[i])</code>
+              </div>
+            </div>
+            
+            <div id="step-by-step-box" class="step-by-step-box">
+              <p class="placeholder-text">Click Play or step through the grid animations to see detailed index analysis here in real-time.</p>
+              <div class="trace-vars hidden" id="trace-vars">
+                <div class="trace-var"><span class="var-name">i (Index)</span>: <span class="var-val" id="trace-i">-</span></div>
+                <div class="trace-var"><span class="var-name">Height[i]</span>: <span class="var-val" id="trace-height">-</span></div>
+                <div class="trace-var"><span class="var-name">LeftMax[i]</span>: <span class="var-val" id="trace-lmax">-</span></div>
+                <div class="trace-var"><span class="var-name">RightMax[i]</span>: <span class="var-val" id="trace-rmax">-</span></div>
+                <div class="trace-var highlighted"><span class="var-name">Water[i]</span>: <span class="var-val" id="trace-water">-</span></div>
+              </div>
+              <div id="trace-text" class="trace-text mt-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Git Snippets Viewer -->
+        <div class="card snippets-card">
+          <div class="card-header">
+            <h2>4. Source Code Repository</h2>
+            <span class="badge">Vanilla Git Snippets</span>
+          </div>
+          
+          <div class="tabs-header">
+            <button class="tab-btn active" data-tab="two-pointer">Two Pointer (O(1) Space)</button>
+            <button class="tab-btn" data-tab="dp">Dynamic Programming (O(N) Space)</button>
+            <button class="tab-btn" data-tab="stack">Monotonic Stack (O(N) Space)</button>
+          </div>
+
+          <div class="tabs-content">
+            <!-- Two Pointer Code Tab -->
+            <div class="tab-panel active" id="tab-two-pointer">
+              <div class="snippet-desc">
+                <span class="complexity-badge time">Time Complexity: O(N)</span>
+                <span class="complexity-badge space">Space Complexity: O(1)</span>
+                <p>An optimal approach that uses two pointers (left & right) moving inward. It maintains running heights of the highest columns from both directions to calculate trapped water instantly.</p>
+              </div>
+              <pre><code class="language-js">function trapRainWaterOptimal(heights) {
+  if (!heights || heights.length < 3) return 0;
+  
+  let left = 0;
+  let right = heights.length - 1;
+  let leftMax = 0;
+  let rightMax = 0;
+  let totalWater = 0;
+  
+  while (left < right) {
+    if (heights[left] < heights[right]) {
+      if (heights[left] >= leftMax) {
+        leftMax = heights[left];
+      } else {
+        totalWater += leftMax - heights[left];
+      }
+      left++;
+    } else {
+      if (heights[right] >= rightMax) {
+        rightMax = heights[right];
+      } else {
+        totalWater += rightMax - heights[right];
+      }
+      right--;
+    }
+  }
+  
+  return totalWater;
+}</code></pre>
+            </div>
+
+            <!-- DP Tab -->
+            <div class="tab-panel" id="tab-dp">
+              <div class="snippet-desc">
+                <span class="complexity-badge time">Time Complexity: O(N)</span>
+                <span class="complexity-badge space">Space Complexity: O(N)</span>
+                <p>Pre-computes the maximum heights to the left and right of every block using two separate arrays, then computes the trapped water for each block in a single final pass.</p>
+              </div>
+              <pre><code class="language-js">function trapRainWaterDP(heights) {
+  const n = heights.length;
+  if (n < 3) return 0;
+  
+  const leftMax = new Array(n).fill(0);
+  const rightMax = new Array(n).fill(0);
+  
+  leftMax[0] = heights[0];
+  for (let i = 1; i < n; i++) {
+    leftMax[i] = Math.max(leftMax[i - 1], heights[i]);
+  }
+  
+  rightMax[n - 1] = heights[n - 1];
+  for (let i = n - 2; i >= 0; i--) {
+    rightMax[i] = Math.max(rightMax[i + 1], heights[i]);
+  }
+  
+  let totalWater = 0;
+  for (let i = 0; i < n; i++) {
+    totalWater += Math.min(leftMax[i], rightMax[i]) - heights[i];
+  }
+  
+  return totalWater;
+}</code></pre>
+            </div>
+
+            <!-- Stack Tab -->
+            <div class="tab-panel" id="tab-stack">
+              <div class="snippet-desc">
+                <span class="complexity-badge time">Time Complexity: O(N)</span>
+                <span class="complexity-badge space">Space Complexity: O(N)</span>
+                <p>Uses a monotonic decreasing stack to store the indices of the blocks. When we encounter a block taller than the stack's top block, we pop and calculate the trapped water container between the top block, its left boundary, and the current block.</p>
+              </div>
+              <pre><code class="language-js">function trapRainWaterStack(heights) {
+  let totalWater = 0;
+  const stack = []; // Monotonic decreasing stack of indices
+  
+  for (let i = 0; i < heights.length; i++) {
+    while (stack.length > 0 && heights[i] > heights[stack[stack.length - 1]]) {
+      const topIdx = stack.pop();
+      if (stack.length === 0) break;
+      
+      const distance = i - stack[stack.length - 1] - 1;
+      const boundedHeight = Math.min(heights[i], heights[stack[stack.length - 1]]) - heights[topIdx];
+      totalWater += distance * boundedHeight;
+    }
+    stack.push(i);
+  }
+  
+  return totalWater;
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>Water Tank Problem Web App. Designed with premium CSS, dynamic SVG components, and custom algorithmic tracing.</p>
+    </footer>
+  </div>
+
+  <!-- JavaScript Application Entry -->
+  <script src="app.js"></script>
+</body>
+</html>

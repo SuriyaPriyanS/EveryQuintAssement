@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mars Land Max Profit Solver</title>
+  <meta name="description" content="An interactive solver and visualization tool for the Mars Land Max Profit scheduling problem.">
+  
+  <!-- Google Fonts - Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Background Decorative Ambient Blurs -->
+  <div class="bg-blur blur-1"></div>
+  <div class="bg-blur blur-2"></div>
+
+  <div class="app-container">
+    <header class="app-header">
+      <div class="logo-area">
+        <a href="/" class="back-link" title="Back to Dashboard">
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        </a>
+        <svg class="dashboard-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="1" x2="12" y2="23"></line>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+        </svg>
+        <h1>Max Profit Solver</h1>
+      </div>
+      <p class="subtitle">An interactive scheduler to maximize development earnings in Mars Land.</p>
+    </header>
+
+    <main class="app-grid">
+      <!-- Left Column: Inputs, Results, Timeline -->
+      <section class="visualizer-section">
+        <!-- Input Configuration -->
+        <div class="card control-card">
+          <div class="card-header">
+            <h2>Land Development Configuration</h2>
+            <span class="badge badge-accent">Mars Land</span>
+          </div>
+          
+          <div class="control-group">
+            <label for="profit-time-input">Total Time Units Available (n):</label>
+            <div class="input-with-button">
+              <input type="number" id="profit-time-input" min="0" max="100" value="13">
+              <button id="profit-apply-btn" class="btn btn-primary">Solve</button>
+            </div>
+          </div>
+
+          <div class="presets-container">
+            <span class="preset-label">Test Case Presets:</span>
+            <div class="preset-buttons">
+              <button class="btn btn-outline" data-profit-preset="7">Time Unit: 7 (Case 1)</button>
+              <button class="btn btn-outline" data-profit-preset="8">Time Unit: 8 (Case 2)</button>
+              <button class="btn btn-outline" data-profit-preset="13">Time Unit: 13 (Case 3)</button>
+              <button class="btn btn-outline" data-profit-preset="23">Time Unit: 23</button>
+              <button class="btn btn-outline" data-profit-preset="50">Time Unit: 50</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optimization Output Stats -->
+        <div class="stats-grid" style="margin-bottom: 1.5rem;">
+          <div class="card stat-card" style="grid-column: span 2;">
+            <div class="stat-icon water-icon" style="background: rgba(16, 185, 129, 0.12); color: var(--success);">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Maximum Earnings</span>
+              <span class="stat-value" id="profit-max-earnings" style="color: var(--success); font-size: 1.5rem; text-shadow: 0 0 10px rgba(16, 185, 129, 0.3);">$0</span>
+            </div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-icon height-icon" style="background: rgba(59, 130, 246, 0.12); color: var(--accent-color);">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Solutions Found</span>
+              <span class="stat-value" id="profit-solutions-count">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optimal Solution Selector & Output List -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Optimal Combinations</h2>
+            <span class="badge">Formatted Result</span>
+          </div>
+          <div class="solutions-list-container" id="profit-solutions-container">
+            <!-- Solutions buttons will go here -->
+          </div>
+        </div>
+
+        <!-- Development Timeline Visualizer -->
+        <div class="card visualizer-card">
+          <div class="card-header">
+            <h2>Optimal Development Timeline</h2>
+            <div class="timeline-legend">
+              <span class="legend-item"><span class="legend-box block-t"></span> Theatre</span>
+              <span class="legend-item"><span class="legend-box block-p"></span> Pub</span>
+              <span class="legend-item"><span class="legend-box block-c"></span> Commercial</span>
+              <span class="legend-item"><span class="legend-box block-const"></span> Build Time</span>
+            </div>
+          </div>
+          <div class="svg-wrapper" style="cursor: default;">
+            <svg id="timeline-svg" width="100%" height="240" viewBox="0 0 800 240" preserveAspectRatio="none">
+              <!-- Development blocks will be drawn here dynamically -->
+            </svg>
+            <div id="timeline-tooltip" class="tooltip hidden">Tooltip</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Explanations, Manual Playground, Snippets -->
+      <section class="details-section">
+        <!-- Manual Builder Playground -->
+        <div class="card playground-card">
+          <div class="card-header">
+            <h2>3. Development Playground</h2>
+            <span class="badge badge-accent">Interactive Builder</span>
+          </div>
+          <div class="card-body" style="display: flex; flex-direction: column; gap: 1.25rem;">
+            <p style="font-size: 0.875rem; color: var(--text-secondary);">
+              Build properties manually and try to match the optimized earnings! Click to add properties to the construction queue.
+            </p>
+            
+            <div class="playground-buttons">
+              <button class="btn btn-outline btn-play-add" data-build="T">
+                <span class="legend-box block-t" style="margin-right:0.5rem; display:inline-block; vertical-align:middle;"></span>
+                + Theatre (5h / $1.5k)
+              </button>
+              <button class="btn btn-outline btn-play-add" data-build="P">
+                <span class="legend-box block-p" style="margin-right:0.5rem; display:inline-block; vertical-align:middle;"></span>
+                + Pub (4h / $1k)
+              </button>
+              <button class="btn btn-outline btn-play-add" data-build="C">
+                <span class="legend-box block-c" style="margin-right:0.5rem; display:inline-block; vertical-align:middle;"></span>
+                + Comm. Park (10h / $2k)
+              </button>
+            </div>
+
+            <div class="playground-controls" style="display: flex; gap: 0.5rem;">
+              <button id="play-reset-btn" class="btn btn-outline" style="flex: 1;">Reset Queue</button>
+            </div>
+
+            <div class="step-by-step-box" style="min-height: 120px;">
+              <div class="playground-status-header" style="display: flex; justify-content: space-between; font-weight:600; margin-bottom:0.5rem;">
+                <span>Your Earnings: <span id="play-earnings" style="color: var(--success);">$0</span></span>
+                <span>Time Used: <span id="play-time">0</span> / <span id="play-time-limit">13</span>h</span>
+              </div>
+              <div class="stepper-progress-bar" style="margin-bottom:0.75rem;"><div class="stepper-progress-fill" id="play-time-fill" style="width: 0%; background: var(--accent-color);"></div></div>
+              <div class="playground-queue-display" id="play-queue-display" style="font-size: 0.85rem; color: var(--text-muted); font-style: italic;">
+                Queue is empty. Click buttons above to schedule building.
+              </div>
+              <div id="play-comparison-status" class="mt-3" style="font-weight: 700; font-size: 0.9rem; text-align: center;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Code Snippets Card -->
+        <div class="card snippets-card">
+          <div class="card-header">
+            <h2>Max Profit Algorithms</h2>
+            <span class="badge">Repository Code</span>
+          </div>
+          
+          <div class="tabs-header">
+            <button class="tab-btn active" data-tab="profit-search">Optimal DP Search</button>
+            <button class="tab-btn" data-tab="profit-formula">Greedy Math Proof</button>
+          </div>
+
+          <div class="tabs-content">
+            <!-- JS Solver Code Tab -->
+            <div class="tab-panel active" id="tab-profit-search">
+              <div class="snippet-desc">
+                <span class="complexity-badge time">Time Complexity: O(N^3) [Very Small N]</span>
+                <span class="complexity-badge space">Space Complexity: O(1)</span>
+                <p>Searches the combination space of Theatre (T), Pub (P), and Commercial Park (C) that finishes within total time <i>n</i>. Calculates earnings based on optimal ratio sorting.</p>
+              </div>
+              <pre><code class="language-js">function getEarnings(t, p, c, n) {
+  let totalTime = 5 * t + 4 * p + 10 * c;
+  if (totalTime > n) return -1;
+  let earnings = 0;
+  
+  // Theatres finished first (ratio 300)
+  for (let j = 1; j <= t; j++) {
+    earnings += (n - 5 * j) * 1500;
+  }
+  // Pubs finished second (ratio 250)
+  let timeAfterT = 5 * t;
+  for (let k = 1; k <= p; k++) {
+    earnings += (n - timeAfterT - 4 * k) * 1000;
+  }
+  // Commercial Parks finished last (ratio 200)
+  let timeAfterP = 5 * t + 4 * p;
+  for (let m = 1; m <= c; m++) {
+    earnings += (n - timeAfterP - 10 * m) * 2000;
+  }
+  return earnings;
+}
+
+function solveMaxProfit(n) {
+  let maxEarnings = 0;
+  let solutions = [];
+  
+  const maxT = Math.floor(n / 5);
+  const maxP = Math.floor(n / 4);
+  const maxC = Math.floor(n / 10);
+  
+  for (let t = 0; t <= maxT; t++) {
+    for (let p = 0; p <= maxP; p++) {
+      for (let c = 0; c <= maxC; c++) {
+        if (5 * t + 4 * p + 10 * c <= n) {
+          const earnings = getEarnings(t, p, c, n);
+          if (earnings > maxEarnings) {
+            maxEarnings = earnings;
+            solutions = [{ T: t, P: p, C: c }];
+          } else if (earnings === maxEarnings && earnings > 0) {
+            solutions.push({ T: t, P: p, C: c });
+          }
+        }
+      }
+    }
+  }
+  return { maxEarnings, solutions };
+}</code></pre>
+            </div>
+
+            <!-- Greedy Math Tab -->
+            <div class="tab-panel" id="tab-profit-formula">
+              <div class="snippet-desc" style="border-left-color: var(--warning);">
+                <span class="complexity-badge time" style="background:rgba(59,130,246,0.1); color:var(--accent-color); border-color:rgba(59,130,246,0.2);">Earning Rate Ratios</span>
+                <p>Mathematical proof why building elements in descending ratio order is always optimal.</p>
+              </div>
+              <div style="font-size:0.875rem; color:var(--text-secondary); line-height:1.6; padding:0.5rem 0.25rem;">
+                <h4 style="color:white; margin-bottom:0.5rem;">The Ratio Property</h4>
+                <p>For any two structures A and B in build sequence:</p>
+                <ul style="margin-left: 1.25rem; margin-top:0.25rem; margin-bottom:0.75rem;">
+                  <li>Let construction times be $d_A, d_B$.</li>
+                  <li>Let earnings rate be $E_A, E_B$.</li>
+                </ul>
+                <p>
+                  If we swap order from <b>(A, B)</b> to <b>(B, A)</b> starting at arbitrary time $T$, the change in total earnings simplifies directly to:
+                </p>
+                <div class="formula-box" style="margin: 0.75rem 0;">
+                  <code>Earning_Diff = d_B * E_A - d_A * E_B</code>
+                </div>
+                <p>
+                  Thus, building A before B is mathematically superior if and only if:
+                  <br><code style="color: var(--water-color);">d_B * E_A &gt; d_A * E_B  ===&gt;  E_A / d_A &gt; E_B / d_B</code>
+                </p>
+                <p style="margin-top:0.75rem;">
+                  Computing the ratios for our building choices:
+                </p>
+                <ul style="margin-left: 1.25rem; margin-top:0.25rem; color:#fff;">
+                  <li><b>Theatre (T):</b> $1500 / 5 = \mathbf{300}$</li>
+                  <li><b>Pub (P):</b> $1000 / 4 = \mathbf{250}$</li>
+                  <li><b>Commercial (C):</b> $2000 / 10 = \mathbf{200}$</li>
+                </ul>
+                <p style="margin-top:0.75rem;">
+                  Since $300 &gt; 250 &gt; 200$, the mathematically optimal sequence must always prioritize <b>Theatre first, Pub second, and Commercial third</b>.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>Mars Land Max Profit Solver Web App. Designed with premium CSS, dynamic SVG timelines, and custom scheduling validation.</p>
+    </footer>
+  </div>
+
+  <!-- JavaScript Application Entry -->
+  <script src="app.js"></script>
+</body>
+</html>

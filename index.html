@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interview Assignment Portal</title>
+  <meta name="description" content="A landing portal for algorithmic interview assignments, featuring clean interactive web solution implementations.">
+  
+  <!-- Google Fonts - Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-primary: #0b0f19;
+      --card-bg: rgba(30, 41, 59, 0.45);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-color: #3b82f6;
+      --accent-hover: #2563eb;
+      --water-color: #06b6d4;
+      --success: #10b981;
+      --radius-md: 16px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      padding: 2rem;
+    }
+
+    /* Ambient Background Blurs */
+    .bg-blur {
+      position: fixed;
+      width: 50vw;
+      height: 50vw;
+      border-radius: 50%;
+      filter: blur(120px);
+      z-index: -1;
+      opacity: 0.15;
+      pointer-events: none;
+    }
+
+    .blur-1 {
+      background: radial-gradient(circle, var(--accent-color) 0%, transparent 70%);
+      top: -10%;
+      right: -10%;
+    }
+
+    .blur-2 {
+      background: radial-gradient(circle, var(--water-color) 0%, transparent 70%);
+      bottom: -10%;
+      left: -10%;
+    }
+
+    .portal-container {
+      max-width: 900px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 3rem;
+      z-index: 10;
+    }
+
+    .portal-header h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #ffffff 40%, #a5f3fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .portal-header p {
+      color: var(--text-secondary);
+      font-size: 1.15rem;
+    }
+
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2rem;
+    }
+
+    @media (max-width: 768px) {
+      .portal-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .portal-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 2.5rem 2rem;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .portal-card:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+      transform: translateY(-5px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+    }
+
+    .card-icon {
+      width: 4rem;
+      height: 4rem;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .water-icon {
+      background: rgba(6, 182, 212, 0.1);
+      color: var(--water-color);
+    }
+
+    .profit-icon {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+    }
+
+    .portal-card h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .portal-card p {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      flex-grow: 1;
+    }
+
+    .btn-launch {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem 1.5rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 8px;
+      transition: all 0.2s;
+      width: 100%;
+      border: none;
+      cursor: pointer;
+      color: white;
+    }
+
+    .btn-water {
+      background: linear-gradient(135deg, var(--accent-color) 0%, var(--water-color) 100%);
+      box-shadow: 0 4px 12px rgba(6, 182, 212, 0.2);
+    }
+
+    .btn-water:hover {
+      opacity: 0.9;
+    }
+
+    .btn-profit {
+      background: linear-gradient(135deg, #059669 0%, var(--success) 100%);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-profit:hover {
+      opacity: 0.9;
+    }
+
+    .portal-footer {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient background blurs -->
+  <div class="bg-blur blur-1"></div>
+  <div class="bg-blur blur-2"></div>
+
+  <div class="portal-container">
+    <header class="portal-header">
+      <h1>Assignment Portal</h1>
+      <p>Interactive dashboard implementations for developer assessment assignments.</p>
+    </header>
+
+    <div class="portal-grid">
+      <!-- Card 1: Water Tank -->
+      <a href="/water-tank/" class="portal-card">
+        <div class="card-icon water-icon">
+          <svg viewBox="0 0 24 24" width="36" height="36" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 22a7 7 0 0 0 7-7c0-4.3-7-11-7-11S5 10.7 5 15a7 7 0 0 0 7 7z"/></svg>
+        </div>
+        <h2>1. Water Tank Solver</h2>
+        <p>
+          Calculates units of water stored between block columns. Features interactive SVG drawing, dynamic pointer debugger visualization, and tabbed source code snippets.
+        </p>
+        <div class="btn-launch btn-water">Launch Solver</div>
+      </a>
+
+      <!-- Card 2: Max Profit -->
+      <a href="/max-profit/" class="portal-card">
+        <div class="card-icon profit-icon">
+          <svg viewBox="0 0 24 24" width="36" height="36" stroke="currentColor" stroke-width="2" fill="none"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+        </div>
+        <h2>2. Max Profit Solver</h2>
+        <p>
+          Maximizes property build configuration in Mars Land based on construction timelines. Features SVG row timeline renders and custom scheduler builder playgrounds.
+        </p>
+        <div class="btn-launch btn-profit">Launch Solver</div>
+      </a>
+    </div>
+
+    <footer class="portal-footer">
+      <p>Developed with premium CSS blurs, dynamic SVG generators, and modular JavaScript file layouts.</p>
+    </footer>
+  </div>
+</body>
+</html>
