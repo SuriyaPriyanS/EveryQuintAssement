@@ -1,70 +1,151 @@
-# Team Workflow Board & Custom Design System
+# Team Workflow Board & Design System
 
-A React + TypeScript application for managing team task flows, featuring a custom, accessible design system component library. The app supports bidirectionally bound URL query parameters for filtering/sorting, drag-and-drop column updates, and automated local storage schema migrations.
+A React + TypeScript workflow board that combines a production-ready task management UI with a reusable custom design system. It is optimized for accessibility, responsive layouts, local persistence, and automated end-to-end test coverage.
 
 ---
 
-## 🚀 How to Run the Project
+## 🚀 Project Overview
 
-Ensure you have [Node.js](https://nodejs.org/) installed (v18+ recommended).
+This repository is built around two core systems:
 
-### 1. Install Dependencies
-Navigate to the project folder and run:
+1. **Workflow Board**
+   - Kanban-style task columns: Backlog, In Progress, Done.
+   - Search, priority filtering, column visibility toggles, and sorting.
+   - Task creation, editing, deletion, and drag-and-drop status updates.
+   - Local storage persistence and migration support.
+
+2. **Design System**
+   - Reusable UI primitives: buttons, inputs, selects, cards, tags, modals, and toasts.
+   - Accessible form patterns with labels, error states, and focus handling.
+   - Theme-aware CSS variables for light/dark mode.
+
+---
+
+## 📌 How to Run
+
+### Install Dependencies
 ```bash
 npm install
 ```
 
-### 2. Start Development Server
-Launch the Vite development server:
+### Start Development Server
 ```bash
 npm run dev
 ```
-Open [http://localhost:5173](http://localhost:5173) in your browser.
+Open [http://localhost:5173](http://localhost:5173).
 
-### 3. Run Automated Test Suite
-To run the Vitest test suites (covering task creation, board displays, filtering, search, and database migrations):
+### Run Unit Tests
 ```bash
 npm run test
 ```
 
-### 4. Build for Production
-To bundle the static client-side single page app:
+### Run Playwright E2E Tests
+```bash
+npm run test:e2e
+```
+
+### Build for Production
 ```bash
 npm run build
 ```
 
 ---
 
-## 🎨 Component Library & Features
+## 🌐 Workflow System Design
 
-Located in `src/components/ui/`:
-- **Button**: Custom sized (`sm`, `md`, `lg`) and themed (`primary`, `secondary`, `destructive`) controls.
-- **TextInput & TextArea**: Validation-styled textboxes with screen-reader descriptions and label linking.
-- **Select**: Dropdowns supporting status and sorting actions.
-- **Tag**: Badges indicating priority levels and status categories.
-- **Card**: Compound styling (`Card.Header`, `Card.Body`, `Card.Footer`) representing structured data.
-- **Modal**: Accessible modal dialog featuring dynamic focus-trapping (keeps tabbed selections inside) and Escape key bindings.
-- **Toast**: An interactive toast engine (triggered globally via `useToast`) showing status summaries.
+The app is structured to keep workflow logic in `src/App.tsx` and board UI in `src/components/board/` while sharing common controls through `src/components/ui/`.
+
+### Primary Workflow Sequence
+
+```mermaid
+flowchart TD
+  A[User opens board] --> B[Load tasks from localStorage]
+  B --> C{Data version}
+  C -->|v2| D[Render tasks]
+  C -->|v1| E[Migrate legacy data]
+  E --> D
+  D --> F[User filters/searches/sorts]
+  F --> D
+  D --> G[User creates/edits task]
+  G --> H[Save to localStorage]
+  H --> D
+  D --> I[User drags task between columns]
+  I --> H
+```
+
+### Component Interaction Diagram
+
+```mermaid
+flowchart LR
+  App --> FilterBar
+  App --> BoardColumn
+  App --> TaskFormModal
+  App --> ToastContainer
+  BoardColumn --> TaskCard
+  TaskCard --> TaskFormModal
+  TaskCard --> App
+  FilterBar --> App
+```
 
 ---
 
-## ⚡ Technical Highlights
+## 🧩 Folder Structure
 
-- **Data Schema Migration**: The app simulates local database version updates. Click the **Seed V1** button in the header to mock Version 1 legacy data (numeric priorities, flat comma-string tags). The app will write this to storage, reload, detect the V1 data structure, migrate it to Version 2 array properties, and trigger an info Toast notifying you of the upgrade.
-- **URL Synchronization**: Shareable search and filter settings. Modifying search queries, priority tags, status columns, or sorting dropdowns updates the address bar immediately. Sharing or refreshing the URL will restore the dashboard's view state exactly.
-- **HTML5 Drag-and-Drop**: Lightweight, native column sorting that works alongside accessible modal select inputs.
-- **Dark Mode**: Supports theme toggling using custom CSS color properties (variables).
+- `src/App.tsx` - Main app container and task workflow logic.
+- `src/components/board/` - Workflow board UI:
+  - `BoardColumn.tsx` - Column container with drop target behavior.
+  - `FilterBar.tsx` - Search, sort, priority, and visibility controls.
+  - `TaskCard.tsx` - Draggable task preview card.
+  - `TaskFormModal.tsx` - Create/edit task modal.
+- `src/components/ui/` - Design system primitives:
+  - `Button.tsx`, `Card.tsx`, `Modal.tsx`, `Select.tsx`, `Tag.tsx`, `TextArea.tsx`, `TextInput.tsx`, `Toast.tsx`.
+- `src/hooks/` - Reusable hooks:
+  - `useLocalStorage.ts`, `useQueryParams.ts`, `useToast.tsx`.
+- `src/types/index.ts` - Shared task, priority, and sort type definitions.
+- `src/utils/` - Utility helpers:
+  - `migration.ts`, `time.ts`.
+- `tests/` - Test infrastructure:
+  - `setup.ts`, `workflow.test.tsx`, `e2e.spec.ts`.
 
 ---
 
-## ⚙️ Project Architecture & Decisions
+## ✨ Workflow Features
 
-Refer to the detailed [ARCHITECTURE.md](file:///d:/Backend/EveryQuint/Team%20Workflow%20Board%20+%20Design%20System/ARCHITECTURE.md) for diagrams, folder layouts, and key design decisions.
+- **Task filtering** by text and priority.
+- **Column visibility** toggles for Backlog, In Progress, and Done.
+- **Sort options** for creation date, update date, and priority.
+- **Task cards** show title, description, tags, assignee initials, and time updated.
+- **Accessible interactions** for keyboard users and screen readers.
+- **Persistent state** via local storage and query parameters.
+- **Light + Dark theme** toggle.
 
-### Known Trade-offs & Limitations
-1. **Drag-and-Drop on Mobile**: Native HTML5 Drag and Drop has limited pointer-input support on older mobile webviews. To address this, editing a task card allows changing its column status via a dropdown, which is 100% responsive and accessible.
-2. **Local Storage Limits**: Standard browsers cap localStorage size at ~5MB. For an enterprise board, a migrate to IndexedDB or a remote REST API is ideal, but localStorage serves as a solid persistence model for this SPA demo.
+---
 
-### AI Assistance Documentation
-- **AI Tooling Used**: Gemini 3.5 Flash was utilized as a pair programmer to structure the initial folder design, generate standard CSS variable palettes, and review edge cases in the Modal focus trap listeners.
-- **Modifications from AI Suggestions**: Refactored the initial drag-and-drop mechanism from an external library dependency (`@hello-pangea/dnd`) to native browser HTML5 draggable events to reduce size, and added the custom "Seed V1" migration button to provide a clear, testable demonstration of the data layer upgrade.
+## 🧠 Design System Principles
+
+- **Consistency**: All controls use shared spacing, typography, and border styles.
+- **Accessibility**: Labels, focus rings, keyboard interactions, and ARIA attributes are respected.
+- **Reusability**: UI primitives are generic and composable.
+- **Responsiveness**: Layout adapts from desktop board view to stacked mobile card lists.
+
+---
+
+## 🧪 Testing Strategy
+
+- **Unit/Integration**: `npm run test` executes Vitest tests for task creation, filtering, migration, and component behavior.
+- **E2E**: `npm run test:e2e` runs Playwright scenarios against the app using `http://localhost:5173`.
+- **Playwright coverage** includes task creation, search/filtering, and board visibility toggles.
+
+---
+
+## 🛠️ Improvements & Roadmap
+
+Possible next steps:
+- Add drag-and-drop support on touch devices using pointer events.
+- Add task detail view with attachments and comments.
+- Replace local storage with a backend API or IndexedDB storage layer.
+- Add user authentication and team-based boards.
+- Add a kanban summary dashboard with cycle time metrics.
+
+
+https://app.eraser.io/workspace/mRhMwuqyRLndyudPCzWR?origin=share&diagram=2Z-PEf9QpxB2WmhDvzcO0

@@ -16,7 +16,7 @@ Object.defineProperty(window, 'matchMedia', {
   })),
 });
 
-// Mock localStorage if needed (Vitest's environment might have a partial one, but we define a full robust mock just in case)
+
 const localStorageMock = (() => {
   let store: Record<string, string> = {};
   return {

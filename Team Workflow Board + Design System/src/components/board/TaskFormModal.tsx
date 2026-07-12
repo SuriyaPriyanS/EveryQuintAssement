@@ -172,7 +172,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
           maxLength={500}
         />
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--spacing-md)' }}>
+        <div className="form-grid-two-col">
           {/* Status */}
           <Select
             label="Status *"

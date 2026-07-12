@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "node node_modules/vite/bin/vite.js preview",
-    "test": "node node_modules/vitest/vitest.mjs run"
+    "test": "node node_modules/vitest/vitest.mjs run",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:report": "playwright show-report"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -23,6 +26,7 @@
     "jsdom": "^24.1.0",
     "typescript": "^5.2.2",
     "vite": "^5.3.1",
-    "vitest": "^1.6.0"
+    "vitest": "^1.6.0",
+    "@playwright/test": "^1.46.0"
   }
 }
